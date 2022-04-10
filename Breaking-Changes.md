@@ -1,5 +1,16 @@
 The changelog is essentially the git commit history, so I won't go into full details. But, anytime a change actually impacts the structure or function of the API (and thus will break frontends), I will document the date, version, and the change here.
 
+### April 9th, 2022 10:45pm EST (v3.0.0.???):
+- All types (codes, if you will) have changed from lowerCamelCase to under_score. This should not impact too much, BUT:
+- All EVENT types have had _event appended to them. Now, when you receive live data, rather than the middle dictionary being `message` with a further `message` inside it, it is `message_event.message`.
+- The event dictionary name for live data has been changed as well, so it is no longer called `data`, it is `objects`.
+- The result dictionary name for `request` results has changed from `data` to `objects` as well.
+
+All together, what this means is that in your websocket, instead of doing this for live data: `data.data.message.message` you do: `data.objects.message_event.message`.
+
+Instead of doing `data.data.message` for requests done inside the websocket, you do `data.objects.message`
+
+
 ### April 8th, 2022 2:32pm EST (v3.0.0.251):
 - User format changed: added `createUserId` and `usersInGroup` fields. You can mostly ignore these, unless you're working with groups
 - User writability changed: can no longer set `groups` on user.

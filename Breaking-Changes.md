@@ -5,10 +5,13 @@ The changelog is essentially the git commit history, so I won't go into full det
 - All EVENT types have had _event appended to them. Now, when you receive live data, rather than the middle dictionary being `message` with a further `message` inside it, it is `message_event.message`.
 - The event dictionary name for live data has been changed as well, so it is no longer called `data`, it is `objects`.
 - The result dictionary name for `request` results has changed from `data` to `objects` as well.
+- The result dictionary name for `userlist` results has changed from `data` to `objects` as well.
 
 All together, what this means is that in your websocket, instead of doing this for live data: `data.data.message.message` you do: `data.objects.message_event.message`.
 
 Instead of doing `data.data.message` for requests done inside the websocket, you do `data.objects.message`
+
+Instead of doing `data.data.user` for a userlist response from the websocket, you do `data.objects.user`
 
 
 ### April 8th, 2022 2:32pm EST (v3.0.0.251):

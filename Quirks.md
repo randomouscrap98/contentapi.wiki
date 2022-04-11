@@ -10,3 +10,8 @@ Things you might not expect
 ### objects
 - Many objects from the database are not fully deleted, and leave behind markers you can and will pick up in result sets, unless you filter them. `message`, `content`, and `user` are the main ones, basically anything with a `deleted` field. Deleted content is stripped of all information except the id and organizational data (like the `contentId` or `parentId`). If you do not want to see deleted objects, you can add the `!notdeleted()` macro to your searches.
 - Speaking of `deleted`, you cannot delete anything by setting the `deleted` field, it is always readonly. Please use the deletion endpoints
+
+### /api/file
+- When uploading a file, it's one of the only endpoints with form data. As such, everything should be a string, so you could set "true" or "false" for boolean values, and "1" or "128" for integer values.
+- Also on upload, the `values` option is a dictionary of key/value pairs, but unlike content, the upload endpoint ONLY accepts string values. If you need to set integer or boolean values and have them be typed properly, you'll need to modify the file data afterwards.
+  - To set a value, you may do something like: `form.append("values[bucket]", bucket.value);`. The key here is `bucket`, and notice the value is not json encoded, because it always expects a string anyway.

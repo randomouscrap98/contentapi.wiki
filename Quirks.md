@@ -10,6 +10,7 @@ Things you might not expect
 ### objects
 - Many objects from the database are not fully deleted, and leave behind markers you can and will pick up in result sets, unless you filter them. `message`, `content`, and `user` are the main ones, basically anything with a `deleted` field. Deleted content is stripped of all information except the id and organizational data (like the `contentId` or `parentId`). If you do not want to see deleted objects, you can add the `!notdeleted()` macro to your searches.
 - Speaking of `deleted`, you cannot delete anything by setting the `deleted` field, it is always readonly. Please use the deletion endpoints
+- **Legacy data:** For messages (comments), older comments may have the `editDate` field set even if they are not edited. For newer comments, that field is set to null. Do not depend on the `editDate` to determine the edit status, simply look at `edited`, which is a boolean.
 
 ### /api/file
 - When uploading a file, it's one of the only endpoints with form data. As such, everything should be a string, so you could set "true" or "false" for boolean values, and "1" or "128" for integer values.

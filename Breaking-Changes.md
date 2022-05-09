@@ -1,5 +1,8 @@
 The changelog is essentially the git commit history, so I won't go into full details. But, anytime a change actually impacts the structure or function of the API (and thus will break frontends), I will document the date, version, and the change here.
 
+### May 8th, 2022:
+- Fixed leaking information on live events (should be any instance of leaking information, but specifically reported rethreading). HOWEVER, this means you should not assume that there's always something in `objects` which matches the live events in a live update. If you're creating your frontend to specifically scan the event list, know that some events may have no related content, messages, etc due to modified permissions.
+
 ### April 23, 2022 9:57pm EST (v3.0.0.???):
 - New websocket event type: `selfbroadcast`. You can communicate with other connected clients that are the same user. This breaks anything using api.js: if you are using a local copy of api.js, `selfbroadcast` will cause errors in the console, because it doesn't know how to handle that type. It shouldn't break the websocket, but I'm sure the messages are annoying. If you're updating api.js or using the direct link, the parameter list for `WebsocketAutoConfig` has been altered: the selfBroadcastHandler has been inserted BETWEEN errorEventListener and reconnectIntervalGenerator.
 

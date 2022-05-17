@@ -1,5 +1,9 @@
 The changelog is essentially the git commit history, so I won't go into full details. But, anytime a change actually impacts the structure or function of the API (and thus will break frontends), I will document the date, version, and the change here.
 
+### May 17th, 2022:
+- Changed userpages to have a true `contentType`, which is now 4. Thus, userpages are no longer "pages", they're just more content. 
+- You can now obtain the userpage using a standardized query macro `!userpage(@uid)`, where you supply the uid in your values (the name of the parameter can be anything ofc). This way, frontends no longer have to ensure they're all using the same userpage query, the API will do it for you. If you're interested, it looks for the first content (by id) with `contentType = 4` and `createUserId = @uid` and `!notdeleted()`.
+
 ### May 8th, 2022:
 - Fixed leaking information on live events (should be any instance of leaking information, but specifically reported rethreading). HOWEVER, this means you should not assume that there's always something in `objects` which matches the live events in a live update. If you're creating your frontend to specifically scan the event list, know that some events may have no related content, messages, etc due to modified permissions.
 

@@ -16,3 +16,7 @@ Things you might not expect
 - When uploading a file, it's one of the only endpoints with form data. As such, everything should be a string, so you could set "true" or "false" for boolean values, and "1" or "128" for integer values.
 - Also on upload, the `values` option is a dictionary of key/value pairs, but unlike content, the upload endpoint ONLY accepts string values. If you need to set integer or boolean values and have them be typed properly, you'll need to modify the file data afterwards.
   - To set a value, you may do something like: `form.append("values[bucket]", bucket.value);`. The key here is `bucket`, and notice the value is not json encoded, because it always expects a string anyway.
+
+### Activity
+- Currently, querying activity gives all events in the system, including stuff like file creates and all events for deleted pages (which means you won't be able to get the title of the page to display for the events). You may (probably) not want this, so there is a `!basichistory()` macro you can use to filter out files and activity on deleted content. Just keep in mind that querying activity without this macro will get you a lot of junk
+- UNFORTUNATELY, you can't rely on the ids of activity to determine the order, because of an oversight during conversion. If you're going to order activity, it HAS to be by the `date` field!

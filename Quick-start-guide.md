@@ -211,7 +211,8 @@ If you want to post a comment in room 123, you'd send this down the websocket:
       "text":"haha funny joke lol"
     }
   }
-}```
+}
+```
 It's a bit funky looking, sorry. Basically, it's a websocket container that wraps a basic write container you could've done with a **POST** endpoint. For instance, you could post the same comment by sending a **POST** to `/api/write/message` with the body set to:
 ```json
 {

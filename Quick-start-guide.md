@@ -149,3 +149,76 @@ Next, notice we can limit the fields we request. Some fields are expensive to co
 In our "message" request, we call a macro `!basiccomments()`. This is a preconstructed query block which removes deleted comments and 'module messages', which you don't have to worry about. You'll also notice we set the order and limit in this query: in the API, messages ids are always incrementing, so sorting by `id_desc` gives you the latest messages. Then we limit to just 30 results. Again, the max is 1000. You can page through results by using `skip` along with `limit`. 
 
 Finally, perhaps the most important feature: notice that in the `user` query, we use `@message.createUserId`. This showcases that the API stores previous results in the `values` dictionary for use in later queries, and it does automatic flattening for fields. So, this user query gets you all users who created or edited the comments you asked for. You may see this called **chaining** in other documentation.
+
+### Live updates
+OK, now you want to make a chat or something? Contentapi streams nearly all updates over a websocket endpoint you can connect to. It automatically **chains** data together for you so you are presented with all the information you need (see previous section on chaining). 
+
+You MUST have a session to use the websocket endpoint! It also **only** supports the `wss` (websocket secure) protocol, so you can't connect over `ws://`. The endpoint is `/api/live/ws`, and you pass your token as a query parameter (please be careful!). So, you may be connecting to, say, `wss://some.url.com/api/live/ws?token=abcde.345435.ab432jjsla432`.
+
+If you lose your connection, you may miss some live updates if you simply reconnect. If it hasn't been too long since the disconnect (currently set at 24 hours), you can reconnect at your "last place" and get all the stuff you missed by providing the `lastId` query parameter. Every update in the websocket passes back this id in the result at `data.lastId`. 
+
+Once you're connected to live updates, you will get ALL events as they come in across the website, assuming you have access to them (some things are private). It's up to your frontend to filter the ones you don't care about out. 
+
+Live updates have a structure something like
+```json
+{
+  "id": "",
+  "type":"live",
+  "requestUserId": yourId,
+  "data": {
+    "optimized": true,
+    "lastId": 9999,
+    "events" : [ /* lots of stuff */ ],
+    "objects" : {
+      "message_event" : { /* Same format as "objects" from request */ },
+      "activity_event" : { }
+    },
+    "error" : null
+  }
+}
+```
+The event list tells about the events that produced this live update. You can use them if you want to ensure you're interpreting the live update correctly, but if you don't care, you can just inspect `data.objects.message_event` for new messages. Inside you'll find a similar format to your request you constructed in the previous section. So, you can iterate over the live messages (which may be new, edited, or deleted comments) in `data.objects.message_event.message`, and get the user data for those messages in `data.objects.message_event.user`. Although each message has a contentId of course, you can also look at `data.objects.message_event.comment` to see which content these messages are associated with (there may be more than one!). If there are messages in rooms you don't care about, you can simply discard them.
+
+Note that there is a `type` field at the top of the live update. There are other types of messages that can come down the websocket than just live updates: you can also get acknowledgements from data you post in the websocket (more on that later) and updates to the **userlist**, which tell you who's in what room. 
+
+### Userlist
+The **userlist** is self-reported rather than automatic, so users don't HAVE to indicate that they're lurking in any particular room. In fact, when you connect to the websocket, you do not show up in ANY room. This can be confusing to people who may want to chat with you, so you should set your status in rooms you wish to show up in.
+
+You can set your status by sending something like this down the websocket. This will show you active in room 123, and show you connected to the website in general (we use id 0 for that, you don't have to send 0 if you don't want to):
+```json
+{
+  "type":"setuserstatus",
+  "id":"something_unique",
+  "data": {
+    "123" : "active",
+    "0" : "active"
+  }
+}
+```
+The `id` you send will be sent back in the acknowledgement. The system doesn't care what it is, it's just for your own use, so I would pick something unique per request so you can know the status of each one.
+
+When you disconnect, all your statuses associated with this connection are automatically dropped. If you are connected multiple times, your overall statuses across all rooms are aggregated. Posting a new user status will completely overwrite your currently reported user status for this connection, so make sure you always report ALL rooms you want to show up in.
+
+### Posting a comment on the websocket
+If you want to post a comment in room 123, you'd send this down the websocket:
+```json
+{
+  "type": "write",
+  "data": {
+    "type":"message",
+    "object": {
+      "contentId":123,
+      "text":"haha funny joke lol"
+    }
+  }
+}```
+It's a bit funky looking, sorry. Basically, it's a websocket container that wraps a basic write container you could've done with a **POST** endpoint. For instance, you could post the same comment by sending a **POST** to `/api/write/message` with the body set to:
+```json
+{
+  "contentId":123,
+  "text":"haha funny joke lol"
+}
+```
+(Just remember to set the `Authorization` header).
+
+You'll of course get a nearly immediate update on the websocket with an event and payload with with your message.

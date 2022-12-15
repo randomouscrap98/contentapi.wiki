@@ -34,3 +34,27 @@ Note that the 'groups' field is not going away and most likely never will, but t
 - All datetime formats in the database have been standardized to https://en.wikipedia.org/wiki/ISO_8601 format. The original format was like `2022-04-07 20:05:09.12345`, the new format is `2022-04-07T20:05:09.12345Z`. 
 - New datetime fields added after this point will only have 3 decimals of precision for seconds (millisecond precision)
 - Removed `AutoFixAllDates` and `AutoFixDates` functions from api.js
+
+### December 2022:
+- "Votes" changed to "engagement", different structure completely. 
+- "engagement" added to messages (not yet sent out in live updates though)
+- All "vote" endpoints (for writing) changed to "engagement"
+
+So before, you might vote "bad", "ok", or "good" on a page. You'd use the `/api/shortcuts/vote` endpoints (or something) to set votes on pages. The votes were available in the `votes` field, and might look something like:
+```json
+{
+   "bad" : 3,
+   "ok" : 5,
+   "good" : 0
+}
+```
+But now, that field is `engagement` and it looks like:
+```json
+{
+   "vote" : {
+      "bad" : 3,
+      "ok" : 5
+   }
+}
+```
+The difference here is that engagement is an expansion of the voting system, letting you set arbitrary "types" of engagement and aggregating the data for each. Right now there are only "vote" types, but you could add "reaction" or anything else you want, it's arbitrary. This same structure is also available for messages. The new "engagement" endpoints are shown in the **Shortcuts** section of `/api/swagger`

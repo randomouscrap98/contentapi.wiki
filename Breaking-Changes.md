@@ -58,3 +58,9 @@ But now, that field is `engagement` and it looks like:
 }
 ```
 The difference here is that engagement is an expansion of the voting system, letting you set arbitrary "types" of engagement and aggregating the data for each. Right now there are only "vote" types, but you could add "reaction" or anything else you want, it's arbitrary. This same structure is also available for messages. The new "engagement" endpoints are shown in the **Shortcuts** section of `/api/swagger`
+
+### December 19th 2022:
+- Not necessarily "breaking", but data changes nonetheless: rethreading now stamps EVERY message with an `"originalContentId":1234` value, to indicate the original room the message was posted in
+- Furthermore, when rethreading, the first and last are stamped with additional metadata to describe the rethread. Something like: `"rethread":{"date":"yeah",count:12,lastContentId:123,position:"start|end"}`
+
+More on the rethread metadata: the 'lastContentId' will generally be the same as the 'originalContentId' value, but if messages are rethreaded multiple times, the 'originalContentId' value will not change, whereas a new 'rethread' metadata is generated. So, if you only care about the last place the messages were rethreaded from, all data is in 'rethread'. However, if you also want to display where they came from originally, that's what the 'originalContentId' is for

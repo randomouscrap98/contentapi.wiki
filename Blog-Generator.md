@@ -1,6 +1,6 @@
 You can generate self-contained static blog files using contentapi, if you make sure to set the right flags on your content and enable the blog generator.
 
-## Turn on blog generator
+## Setup
 Simply edit your `appsettings.json` or create a new one, and override `"BlogGeneratorConfig" { "Interval" : "00:00:00" ...` to have a real interval, say 5 minutes (`"00:05:00"`). When contentapi runs, it will now have a background service which scans for blogs and generates them in the local `blogs` folder, which you can host or move or whatever you want. You can also directly generate the blogs in the destination you choose by setting that variable in appsettings.json.
 
 ## How to configure pages

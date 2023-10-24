@@ -64,3 +64,6 @@ The difference here is that engagement is an expansion of the voting system, let
 - Furthermore, when rethreading, the first and last are stamped with additional metadata to describe the rethread. Something like: `"rethread":{"date":"yeah",count:12,lastContentId:123,position:"start|end"}`
 
 More on the rethread metadata: the 'lastContentId' will generally be the same as the 'originalContentId' value, but if messages are rethreaded multiple times, the 'originalContentId' value will not change, whereas a new 'rethread' metadata is generated. So, if you only care about the last place the messages were rethreaded from, all data is in 'rethread'. However, if you also want to display where they came from originally, that's what the 'originalContentId' is for
+
+### October 23rd, 2023:
+- Thumbnails split from uploads, used to be both went into `uploads` but now it defaults to `uploads` and `thumbnails`

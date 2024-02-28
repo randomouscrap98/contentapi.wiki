@@ -45,7 +45,7 @@ Recall that the csv fields are 1 to 1 with the `GenericMessageResult` in https:/
 - `username` - The username for the user who sent the message. 
 - `message` - The full message text
 - `datetime` - The **create date** of the message. It is ALWAYS the create date, even if the message has been modified
-- `module` - The API supports special system messages which come from "modules". These are stored and sent along with regular comments. This field gives the name of the module. This is generally unused currently, though for the `small` endpoint we do send special system messages for the `userlist` and the `eventId`.
+- `module` - The API supports special system messages which come from "modules". These are stored and sent along with regular comments. This field gives the name of the module. This is generally unused currently, though for the small endpoints we do send special system messages for the `userlist` and the `eventId`.
 - `state` - A character field which indicates various states of either the content or the message. Multiple characters may be present:
   - `E` - The comment was edited
   - `D` - The comment was deleted

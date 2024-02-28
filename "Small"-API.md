@@ -39,3 +39,21 @@ If you are confused at any point, there is a full example of each of these actio
   - The avatar field is part of the result from `/api/small/me`. It is usually a small 5 character field, though sometimes it is a proper name depending on circumstances. It is not STRICTLY required, but chat searches in the future will return uneven results if you don't include it: messages sent from frontends will display the historically accurate avatar for that time, but messages sent from a poorly-behaving frontend will instead show either a blank image or the avatar the user currently has, which can be confusing when scanning through historical messages. People often use the avatar to know how "old" a message is.
   - If you do not want to query for your own avatar on every posted message, you can instead query for it at the start and keep resending the same value. Although this will be inaccurate if you change your avatar while the chat program is running, it's better than nothing...
 
+## Csv fields
+Recall that the csv fields are 1 to 1 with the `GenericMessageResult` in https://github.com/randomouscrap98/contentapi/blob/master/contentapi/Controllers/SmallController.cs. I will be using the proper names for the fields, you will need to check the actual field number in the csv (it may change).
+- `contentTitle` - The full title for the content (room) housing this message. This is useful if you perhaps writing a multi-room client and want to display the titles of rooms which group the messages. This prevents you from having to perform a secondary search to retrieve room information
+- `username` - The username for the user who sent the message. 
+- `message` - The full message text
+- `datetime` - The **create date** of the message. It is ALWAYS the create date, even if the message has been modified
+- `module` - The API supports special system messages which come from "modules". These are stored and sent along with regular comments. This field gives the name of the module. This is generally unused currently, though for the `small` endpoint we do send special system messages for the `userlist` and the `eventId`.
+- `state` - A character field which indicates various states of either the content or the message. Multiple characters may be present:
+  - `E` - The comment was edited
+  - `D` - The comment was deleted
+  - `R` - The content is publicly readable. A common thing to show users is which rooms are private during search: any room WITHOUT the `R` flag is a private room
+  - `P` - The current user is allowed to post in this content/room. This is also useful for rendering content during search, as you can either filter out or display rooms WITHOUT `P` differently
+  - `O` - The current user owns the room.
+- `cid` - The id of the content this message was posted in
+- `uid` - The user ID of the user who **posted** the message
+- `mid` - The id of the message
+
+Note: when using the `/api/small/search` endpoint, many of these fields will be empty, as it is returning just the content information. We reuse the format between chat and search to make it easier to parse, even if it's slightly wasteful.
